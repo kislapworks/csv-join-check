@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@DIGEST@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV Join Check · Test two files before a merge</title>
+<meta name="description" content="Predict row counts for a CSV left join or inner join. Find repeated and unmatched IDs by record number, locally in your browser. No upload or sign-in.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123d34'/%3E%3Cpath fill='%23d8fa84' d='M33 5Q34 30 59 32Q34 34 33 59Q31 34 5 32Q31 30 33 5'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#123d34;--sub:#42645e;--line:#c4d5c8;--paper:#fffff9;--lime:#d8fa84;--accent:#fca170;color:var(--ink);background:#f4f6eb;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}h1,h2,p{margin:0}
+main,header,footer{width:min(1100px,91%);margin:auto}
+button,select{font:inherit;color:inherit;max-width:100%}button,.picker{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:transparent;padding:9px 16px;border-radius:9px;font-weight:650}
+button:hover,.picker:hover{background:#e7f3df}
+:focus-visible,.picker:focus-within{outline:3px solid #157493;outline-offset:3px}
+button.solid{background:var(--ink);color:white}button.solid:hover{background:#235849}
+a{color:inherit;font-weight:650;text-underline-offset:4px}
+header,.tools,.actions,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.tools,.row{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:780;letter-spacing:-.04em}
+.brand svg{width:36px;height:36px}
+.privacy{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--sub)}
+.privacy:before{content:"";width:9px;height:9px;border-radius:50%;background:#198559}
+h1{font-size:clamp(34px,5.1vw,63px);line-height:1.07;letter-spacing:-.057em;margin:32px 0 13px;text-wrap:balance}
+.lead{font-size:clamp(16px,1.7vw,20px);color:var(--sub);max-width:760px}
+.tools{margin:26px 0 14px}
+#mode,#flag{display:inline-block;font-size:13px;font-weight:750;border-radius:6px;padding:5px 11px;background:#ddead5}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article,.panel{border:1px solid var(--line);background:var(--paper);padding:20px 24px;border-radius:18px;min-width:0}
+article h2{font-size:19px;display:flex;align-items:center;gap:10px}
+h2 i{font-style:normal;font-size:16px;display:grid;place-items:center;border-radius:7px;background:var(--ink);color:var(--lime);width:30px;height:30px}
+.picker{margin:16px 0 6px;padding:11px 14px;border:1px dashed #628979;position:relative;display:flex;align-items:center;border-radius:9px;gap:10px;background:#f5f8ed}
+.picker span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px;font-weight:650;flex:1}
+.picker b{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.status,.note,.sub{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:1fr minmax(105px,32%);gap:14px;margin-top:14px;font-weight:650;font-size:14px}
+.fields label{min-width:0}select{display:block;background:white;border:1px solid #80998f;font-size:16px;font-weight:400;width:100%;padding:9px 8px;border-radius:8px;margin-top:4px}
+select:disabled{color:#526862;background:#edf1ed}
+.options{margin:16px 0 24px;font-size:14px;color:var(--sub)}
+.options label{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--ink);font-size:16px}
+input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px;margin:0;flex-shrink:0}
+#empty{border:1px dashed #81a18f;font-size:17px}
+.summary{padding:24px 30px 20px;border-radius:18px 18px 0 0;background:var(--ink);color:white}
+#flag{background:var(--lime);color:var(--ink)}
+.warn #flag{background:#ffd4af;color:#612d10}
+#headline{font-size:clamp(24px,3.1vw,38px);line-height:1.16;letter-spacing:-.035em;margin:12px 0 8px}
+#detail{color:#e7f4ea;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-top:1px solid #54776c;margin-top:21px;padding-top:15px}
+.stats p{display:flex;flex-direction:column;gap:3px;color:#d9e9e1;font-size:14px}
+.stats strong{font-weight:670;font-size:clamp(22px,2.3vw,28px);color:var(--lime);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.report{border-radius:0 0 18px 18px;border-top:0;padding:22px 30px}
+#exceptions h2{font-size:23px;letter-spacing:-.04em}
+.tableWrap{margin:14px 0;overflow:auto}
+table{font-size:15px;width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;min-width:490px}
+th,td{padding:10px 12px;border-bottom:1px solid #dce4d7}
+thead{background:#e7efe1}tr :last-child{text-align:right}
+tbody td:first-child{font-weight:650}
+#clearResult{margin-bottom:9px;font-weight:bold}
+details{padding:18px 2px;border-bottom:1px solid var(--line)}
+details p{max-width:830px;color:var(--sub);margin-top:12px}
+summary{font-weight:700;cursor:pointer}
+footer{padding:22px 0 80px;font-size:14px;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:740px){
+.inputs{grid-template-columns:1fr;gap:12px}.stats{grid-template-columns:1fr 1fr;gap:12px}
+article,.summary,.panel{padding:16px}.tools{margin:20px 0 10px}header{padding:14px 0}h1{margin-top:24px}
+.picker{margin-top:11px}.actions{gap:7px}button{font-size:14px;padding:9px}
+}
+@media(max-width:410px){.fields{grid-template-columns:1fr;gap:7px}.stats{grid-template-columns:1fr}.privacy{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="17" fill="#123d34"/><path fill="#d8fa84" d="M33 5c1 18 9 26 26 27-17 1-25 9-26 27C31 41 23 33 5 32 23 30 31 23 33 5Z"/><circle cx="48" cy="15" r="5" fill="#ff8f5b"/></svg>CSV Join Check</div>
+<div class="privacy">Local processing · No file uploads</div>
+</header>
+<main>
+<h1>Will a merge multiply your rows?</h1>
+<p class="lead">Pick the same kind of ID in two files. See how many rows a join would create and which records to check before you add up the totals.</p>
+<noscript>Enable JavaScript to check a file in this browser.</noscript>
+<div class="tools">
+<span id="mode">Fictional sample</span>
+<div class="actions"><button id="example" type="button">Load example</button><button id="clear" type="button">Clear both files</button></div>
+</div>
+<div class="inputs">
+@@PANELS@@
+</div>
+<div class="row options">
+<label><input id="trim" type="checkbox" autocomplete="off"> Ignore outer spaces in IDs</label>
+<span>UTF-8 · 5 MiB and 20,000 records per file · Case matters</span>
+</div>
+<div class="panel" id="empty" role="status">Choose two files and one ID column in each. Blank IDs never match.</div>
+<section id="result" aria-labelledby="headline" hidden>
+<div class="summary">
+<span id="flag"></span>
+<div aria-live="polite"><h2 id="headline"></h2><p id="detail"></p></div>
+<div class="stats">
+<p>One-to-one / shared IDs<strong id="shared"></strong></p>
+<p>Inner join rows<strong id="inner"></strong></p>
+<p>Unmatched rows A / B<strong id="missing"></strong></p>
+<p>Repeated IDs A / B<strong id="repeat"></strong></p>
+</div></div>
+<div class="panel report">
+<div id="exceptions">
+<div class="row">
+<div><h2>Records to check</h2><p id="howMany" class="sub"></p></div>
+<button class="solid" id="save" type="button">Save record numbers ↓</button>
+</div>
+<div class="tableWrap" tabindex="0" role="region" aria-label="Source records for exceptions">
+<table><thead><tr><th scope="col">Finding</th><th scope="col">Records in A</th><th scope="col">Records in B</th><th scope="col">Extra rows</th></tr></thead>
+<tbody id="body"></tbody></table></div>
+</div>
+<p id="clearResult" hidden>No exceptions to download.</p>
+<p id="blanks" class="note"></p>
+</div></section>
+<details open><summary>What do the counts mean?</summary>
+<p>A left join keeps each row from A. An ID appearing twice in A and three times in B produces six rows, adding four. An inner join keeps only matched pairs. A repeated ID can be legitimate, for example when one order has several items. Check what a row represents before removing anything.</p>
+<p>Unmatched records include blank IDs. Blank and whitespace-only IDs never match, even with each other. Some spreadsheet tools handle blanks differently. IDs are text, so 007 and 7 are different. This check compares one column per file and leaves all amounts alone.</p>
+</details>
+<details><summary>Files, record numbers and privacy</summary>
+<p>Use UTF-8 files with one header, at most 128 columns and 500,000 cells each. Auto detects a comma, semicolon or tab from the header. Set the separator yourself for a single column of text. Completely empty records are skipped but counted when finding positions. A quoted line break stays inside its record. The header is record 1.</p>
+<p>Choosing your first file replaces both example files. The check runs in this tab and makes no network requests. The CSV download lists groups, positions and counts without copying names, headers, IDs or amounts. Review the report before sharing. Use Clear both files to reset the page.</p>
+<p>For offline use, download the self-contained HTML from the source project and open it locally. The web host receives normal page requests when you load this page online.</p>
+</details>
+</main>
+<footer><span>Made by <a href="https://kislapworks.deed.page/" rel="noreferrer">Kislap Works</a> · AI-assisted</span>
+<a href="https://github.com/kislapworks/csv-join-check" rel="noreferrer">Source and offline copy ↗</a></footer>
+<script>@@SCRIPT@@</script>
+</body>
+</html>
